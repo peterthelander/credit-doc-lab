@@ -5,6 +5,24 @@ credit agreements. **Milestone 1** is a plain Gemini baseline (PDF + JSON schema
 reproducible, offline-capable evaluation. A document-navigation agent comes later. This is a
 prototype, not evidence of production reliability.
 
+## Status and findings so far
+
+* **Built (Milestone 1):** a baseline that sends the whole PDF plus the JSON schema to Gemini, an
+  offline baseline scorer, a committed 6 dev / 4 holdout split, and saved per-run records.
+* **Dev-split results:** not yet measured. Saved runs are git-ignored and none are committed, so no per-field outcomes, field pass rate (over 6 documents x 13
+  fields = 78 field decisions) or token usage are reported. When added, they will come from the
+  offline baseline scorer only, which approximates the LLM judge and is not comparable with the
+  paper's numbers.
+* **Context fit:** whether the whole document fits in context for these documents is not yet
+  confirmed from dev-split runs (token usage not yet measured here). Until it is, there is no
+  evidence that a page-range navigation agent is needed. That agent is planned, not built.
+* **Not done:** the official scorer has not been run end to end; the holdout has not been run
+  (no holdout results are reported); there are no citations; there is only one document type.
+* **Error review:** [docs/error_review_dev.md](docs/error_review_dev.md) is a placeholder until
+  dev-split runs exist.
+* **Next steps:** review the misses, try harder or longer documents, then build the navigation
+  agent only if scale forces it.
+
 ## Dataset
 
 The data comes from the credit-agreement subset of
