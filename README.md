@@ -166,8 +166,45 @@ predicted values for each field. `report --details` instead summarizes non-corre
 * `--scorer official`: wraps `extract_bench.ReportBuilder` (needs the `official` extra). It needs an
   LLM judge: default `gemini/gemini-2.5-flash` through LiteLLM using `GEMINI_API_KEY`
   (`--judge-model` to change). If any judge call fails the command errors instead of saving
-  deflated scores. The judge-backed path has not yet been run end to end with a live key, so the adapter's
-  conversion and LiteLLM's use of `GEMINI_API_KEY` for `gemini/` models are untested.
+  deflated scores. The judge-backed path has been exercised end to end with a live key; the saved
+  official evaluations use `gemini-3.8-flash` as the judge.
+
+### Actual-run findings
+
+Seven documents have been extracted with `gemini-3.8-flash` and evaluated with the offline baseline
+scorer. The runs use the v1 prompt and have one run per document. The baseline gives a mean field pass rate of **76.9%** and a mean field score of
+**0.841** across those seven documents. These baseline numbers are not directly comparable with
+published ExtractBench results or with the paper's `official` scores.
+
+Six of the seven documents also have official ExtractBench evaluations:
+
+| Document | Official pass rate | Official field score |
+|---|---:|---:|
+| Amazon | 92.3% | 0.892 |
+| Boeing | 69.2% | 0.688 |
+| Berkshire Hathaway | 100.0% | 1.000 |
+| Cisco | 92.3% | 0.917 |
+| Disney | 84.6% | 0.883 |
+| Trimble | 100.0% | 0.989 |
+
+Across those six documents, the official mean pass rate is **89.7%** and the mean field score is
+**0.895** (70 of 78 field decisions passed). The best results were complete 13-of-13 passes for
+Berkshire Hathaway and Trimble. Disney's two misses were both party-related: an omitted co-agent
+and extraction of a lender list when the gold answer was `NOT_FOUND`. Boeing was the weakest result
+at 9 of 13 fields, with three missing fields and one incorrect borrowing-request field.
+
+The baseline and official results differ substantially for some documents. For example, Amazon
+passes 61.5% of fields under the offline string-similarity scorer but 92.3% under the official
+judge. In particular, the baseline wrongly rejects semantically equivalent legal text and
+representations such as `"New York"` versus `"State of New York"`. This confirms that the baseline
+is useful for repeatable development checks but should not be used as a substitute for official
+evaluation.
+
+No Adobe official evaluation is saved yet, and no holdout batch or confidence intervals are
+reported. These are single-run development observations, not a benchmark comparison or evidence
+of production reliability. The generated baseline report is at
+[`runs/report.md`](runs/report.md); individual official evaluations are in their corresponding
+`runs/<run>/evaluation_official.json` directories.
 
 ## Reference points from the paper (not comparable with our baseline scorer)
 
